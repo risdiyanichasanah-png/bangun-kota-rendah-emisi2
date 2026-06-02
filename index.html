@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EcoCity Physics Lab</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+    
+    * {
+      font-family: 'Inter', sans-serif;
+    }
+    
+    .title-font {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+    
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+    
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 0 15px rgba(16, 185, 129, 0.4); }
+      50% { box-shadow: 0 0 25px rgba(16, 185, 129, 0.7); }
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(-30px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    
+    .animate-float { animation: float 3s ease-in-out infinite; }
+    .animate-pulse-glow { animation: pulse-glow 2s ease-in-out infinite; }
+    .animate-fadeIn { animation: fadeIn 0.6s ease-out forwards; }
+    .animate-slideIn { animation: slideIn 0.5s ease-out forwards; }
+    
+    .glass-panel {
+      background: rgba(17, 24, 39, 0.85);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(16, 185, 129, 0.2);
+    }
+    
+    input[type="range"] {
+      -webkit-appearance: none;
+      height: 6px;
+      border-radius: 3px;
+      background: linear-gradient(90deg, #1f2937, #10b981);
+    }
+    
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #10b981, #059669);
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+    }
+    
+    .indicator-card {
+      background: linear-gradient(135deg, rgba(17, 24, 39, 0.95), rgba(31, 41, 55, 0.9));
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      backdrop-filter: blur(8px);
+    }
+    
+    .nav-btn {
+      transition: all 0.3s ease;
+    }
+    
+    .nav-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
+    }
+    
+    .nav-btn.active {
+      background: linear-gradient(135deg, #10b981, #059669);
+      box-shadow: 0 0 20px rgba(16, 185, 129, 0.5);
+    }
+  </style>
+<script src="/_sdk/telemetry_sdk.js"></script></head>
+<body class="h-full bg-gray-900 text-white overflow-auto">
+  <div id="app" class="h-full w-full flex flex-col">
+    
+    <!-- Navigation -->
+    <nav class="glass-panel px-6 py-4 flex items-center justify-between z-50 shrink-0">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-emerald-500 to-green-600 flex items-center justify-center animate-pulse-glow">
+          <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+            <path d="M2 17l10 5 10-5"/>
+            <path d="M2 12l10 5 10-5"/>
+          </svg>
+        </div>
+        <div>
+          <h1 id="nav-title" class="title-font text-xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-green-300">EcoCity Physics Lab</h1>
+          <p id="nav-subtitle" class="text-xs text-gray-400">Simulasi Fisika Kota Berkelanjutan</p>
+        </div>
+      </div>
+      
+      <div class="flex gap-2">
+        <button onclick="showScreen('opening')" id="btn-opening" class="nav-btn active px-5 py-2.5 rounded-lg text-sm font-medium bg-gray-800/50">
+          🏠 Beranda
+        </button>
+        <button onclick="showScreen('simulation')" id="btn-simulation" class="nav-btn px-5 py-2.5 rounded-lg text-sm font-medium bg-gray-800/50">
+          🎮 Simulasi
+        </button>
+        <button onclick="showScreen('physics')" id="btn-physics" class="nav-btn px-5 py-2.5 rounded-lg text-sm font-medium bg-gray-800/50">
+          ⚡ Fisika
+        </button>
+        <button onclick="showScreen('evaluation')" id="btn-evaluation" class="nav-btn px-5 py-2.5 rounded-lg text-sm font-medium bg-gray-800/50">
+          📊 Evaluasi
+        </button>
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-1 overflow-auto">
+      
+      <!-- Opening Screen -->
+      <section id="screen-opening" class="h-full p-6">
+        <div class="h-full rounded-3xl overflow-hidden relative bg-gradient-to-br from-gray-900 via-gray-800 to-emerald-900">
+          
+          <div class="absolute inset-0 opacity-10">
+            <div class="absolute top-20 left-20 w-64 h-64 bg-emerald-500 rounded-full blur-3xl"></div>
+            <div class="absolute bottom-20 right-20 w-80 h-80 bg-green-500 rounded-full blur-3xl"></div>
+          </div>
+          
+          <div class="relative z-10 h-full flex flex-col items-center justify-center text-center px-8">
+            
+            <div class="mb-8 animate-float">
+              <div class="w-24 h-24 mx-auto rounded-2xl bg-gradient-to-br from-emerald-400 to-green-600 flex items-center justify-center shadow-2xl shadow-emerald-500/50">
+                <svg class="w-14 h-14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                  <circle cx="12" cy="12" r="5"/>
+                  <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+                </svg>
+              </div>
+            </div>
+            
+            <h1 id="main-title" class="title-font text-5xl md:text-6xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-emerald-300 via-green-300 to-teal-300 mb-4 animate-fadeIn">
+              EcoCity Physics Lab
+            </h1>
+            
+            <p id="main-subtitle" class="text-2xl text-gray-300 mb-6 animate-fadeIn" style="animation-delay: 0.2s;">
+              Simulasi Fisika Kota Berkelanjutan
+            </p>
+            
+            <p class="text-gray-400 max-w-2xl mb-10 animate-fadeIn" style="animation-delay: 0.4s;">
+              Pelajari bagaimana <strong class="text-emerald-400">Panel Surya</strong>, <strong class="text-red-400">Bahan Bakar Minyak</strong>, 
+              <strong class="text-green-400">Ruang Hijau</strong>, dan <strong class="text-blue-400">Pengolahan Sampah</strong> 
+              memengaruhi emisi CO₂, suhu udara, kualitas udara, konsumsi energi, dan volume sampah di kota.
+            </p>
+            
+            <button onclick="showScreen('simulation')" class="px-8 py-4 bg-gradient-to-r from-emerald-500 to-green-600 rounded-xl font-semibold text-lg hover:from-emerald-400 hover:to-green-500 transition-all transform hover:scale-105 shadow-xl shadow-emerald-500/30 animate-fadeIn" style="animation-delay: 0.6s;">
+              🚀 Mulai Simulasi
+            </button>
+            
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-16 max-w-4xl">
+              <div class="glass-panel rounded-xl p-4 text-center animate-fadeIn" style="animation-delay: 0.8s;">
+                <div class="text-3xl mb-2">☀️</div>
+                <p class="text-xs text-gray-400">Panel Surya</p>
+              </div>
+              <div class="glass-panel rounded-xl p-4 text-center animate-fadeIn" style="animation-delay: 1s;">
+                <div class="text-3xl mb-2">⛽</div>
+                <p class="text-xs text-gray-400">Bahan Bakar Minyak</p>
+              </div>
+              <div class="glass-panel rounded-xl p-4 text-center animate-fadeIn" style="animation-delay: 1.2s;">
+                <div class="text-3xl mb-2">🌳</div>
+                <p class="text-xs text-gray-400">Ruang Hijau</p>
+              </div>
+              <div class="glass-panel rounded-xl p-4 text-center animate-fadeIn" style="animation-delay: 1.4s;">
+                <div class="text-3xl mb-2">♻️</div>
+                <p class="text-xs text-gray-400">Pengolahan Sampah</p>
+              </div>
+            </div>
+            
+          </div>
+        </div>
+      </section>
+
+      <!-- Simulation Screen -->
+      <section id="screen-simulation" class="hidden h-full p-6">
+        <div class="h-full flex gap-6">
+          
+          <!-- Control Panel -->
+          <div class="w-80 shrink-0 glass-panel rounded-2xl p-6 overflow-y-auto">
+            <h2 class="title-font text-xl font-bold text-emerald-400 mb-6 flex items-center gap-2">
+              <span class="text-2xl">🎛️</span> Panel Kontrol
+            </h2>
+            
+            <div class="space-y-6">
+              
+              <!-- Solar Panels -->
+              <div class="animate-slideIn" style="animation-delay: 0.1s;">
+                <div class="flex justify-between items-center mb-2">
+                  <label class="text-sm font-semibold text-gray-300 flex items-center gap-2">
+                    <span class="text-xl">☀️</span> Panel Surya
+                  </label>
+                  <span id="solar-value" class="text-emerald-400 font-bold text-lg">50%</span>
+                </div>
+                <input type="range" id="solar-slider" min="0" max="100" value="50" class="w-full" oninput="updateSimulation()">
+                <p class="text-xs text-gray-500 mt-1">Menghasilkan energi bersih, mengurangi emisi CO₂</p>
+              </div>
+              
+              <!-- Fossil Fuel -->
+              <div class="animate-slideIn" style="animation-delay: 0.2s;">
+                <div class="flex justify-between items-center mb-2">
+                  <label class="text-sm font-semibold text-gray-300 flex items-center gap-2">
+                    <span class="text-xl">⛽</span> Bahan Bakar Minyak
+                  </label>
+                  <span id="fossil-value" class="text-red-400 font-bold text-lg">60%</span>
+                </div>
+                <input type="range" id="fossil-slider" min="0" max="100" value="60" class="w-full" oninput="updateSimulation()">
+                <p class="text-xs text-gray-500 mt-1">Meningkatkan emisi CO₂ dan konsumsi energi</p>
+              </div>
+              
+              <!-- Green Space -->
+              <div class="animate-slideIn" style="animation-delay: 0.3s;">
+                <div class="flex justify-between items-center mb-2">
+                  <label class="text-sm font-semibold text-gray-300 flex items-center gap-2">
+                    <span class="text-xl">🌳</span> Ruang Hijau
+                  </label>
+                  <span id="green-value" class="text-green-400 font-bold text-lg">40%</span>
+                </div>
+                <input type="range" id="green-slider" min="0" max="100" value="40" class="w-full" oninput="updateSimulation()">
+                <p class="text-xs text-gray-500 mt-1">Menyerap CO₂, menurunkan suhu udara</p>
+              </div>
+              
+              <!-- Waste Management -->
+              <div class="animate-slideIn" style="animation-delay: 0.4s;">
+                <div class="flex justify-between items-center mb-2">
+                  <label class="text-sm font-semibold text-gray-300 flex items-center gap-2">
+                    <span class="text-xl">♻️</span> Pengolahan Sampah
+                  </label>
+                  <span id="waste-value" class="text-blue-400 font-bold text-lg">30%</span>
+                </div>
+                <input type="range" id="waste-slider" min="0" max="100" value="30" class="w-full" oninput="updateSimulation()">
+                <p class="text-xs text-gray-500 mt-1">Mengurangi gas metana dan volume sampah</p>
+              </div>
+              
+            </div>
+            
+            <!-- Info Box -->
+            <div class="mt-8 pt-6 border-t border-gray-700">
+              <h3 class="text-sm font-semibold text-emerald-400 mb-3">💡 Cara Kerja</h3>
+              <div class="space-y-2 text-xs text-gray-400">
+                <p><strong class="text-emerald-300">Panel Surya ↑</strong> → Emisi ↓, Konsumsi Energi ↓</p>
+                <p><strong class="text-red-300">BBM ↑</strong> → Emisi ↑, AQI ↓, Suhu ↑</p>
+                <p><strong class="text-green-300">Ruang Hijau ↑</strong> → CO₂ ↓, Suhu ↓, AQI ↑</p>
+                <p><strong class="text-blue-300">Pengolahan Sampah ↑</strong> → Metana ↓, Volume Sampah ↓</p>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Visualization Area -->
+          <div class="flex-1 flex flex-col gap-4">
+            
+            <!-- Indicators -->
+            <div class="grid grid-cols-5 gap-3">
+              <div class="indicator-card rounded-xl p-3 text-center animate-fadeIn">
+                <p class="text-[10px] text-gray-400 mb-1 leading-tight">💨 Emisi CO₂</p>
+                <p id="ind-co2" class="text-xl font-bold text-red-400">600 kg</p>
+                <p id="ind-co2-change" class="text-[10px] text-gray-500 mt-1">0%</p>
+              </div>
+              
+              <div class="indicator-card rounded-xl p-3 text-center animate-fadeIn" style="animation-delay: 0.1s;">
+                <p class="text-[10px] text-gray-400 mb-1 leading-tight">🌡️ Suhu Udara</p>
+                <p id="ind-temp" class="text-xl font-bold text-orange-400">32°C</p>
+                <p id="ind-temp-change" class="text-[10px] text-gray-500 mt-1">0°C</p>
+              </div>
+              
+              <div class="indicator-card rounded-xl p-3 text-center animate-fadeIn" style="animation-delay: 0.2s;">
+                <p class="text-[10px] text-gray-400 mb-1 leading-tight">🌫️ Kualitas Udara</p>
+                <p id="ind-aqi" class="text-xl font-bold text-yellow-400">75</p>
+                <p id="ind-aqi-label" class="text-[10px] text-yellow-500 mt-1">Sedang</p>
+              </div>
+              
+              <div class="indicator-card rounded-xl p-3 text-center animate-fadeIn" style="animation-delay: 0.3s;">
+                <p class="text-[10px] text-gray-400 mb-1 leading-tight">⚡ Energi</p>
+                <p id="ind-energy" class="text-xl font-bold text-purple-400">850</p>
+                <p id="ind-energy-change" class="text-[10px] text-gray-500 mt-1">kWh</p>
+              </div>
+              
+              <div class="indicator-card rounded-xl p-3 text-center animate-fadeIn" style="animation-delay: 0.4s;">
+                <p class="text-[10px] text-gray-400 mb-1 leading-tight">🗑️ Sampah</p>
+                <p id="ind-waste" class="text-xl font-bold text-blue-400">120</p>
+                <p id="ind-methane" class="text-[10px] text-gray-500 mt-1">45 kg CH₄</p>
+              </div>
+            </div>
+            
+            <!-- City Visualization -->
+            <div class="flex-1 glass-panel rounded-2xl overflow-hidden relative">
+              <div id="city-canvas" class="h-full w-full transition-all duration-1000" style="background: linear-gradient(180deg, #1e3a8a 0%, #3b82f6 40%, #60a5fa 70%, #374151 100%);">
+                
+                <svg class="w-full h-full" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice">
+                  <defs>
+                    <linearGradient id="skyGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                      <stop id="sky-top" offset="0%" style="stop-color:#1e3a8a"/>
+                      <stop id="sky-mid" offset="50%" style="stop-color:#3b82f6"/>
+                      <stop id="sky-bottom" offset="100%" style="stop-color:#60a5fa"/>
+                    </linearGradient>
+                  </defs>
+                  
+                  <!-- Sky -->
+                  <rect x="0" y="0" width="1000" height="600" fill="url(#skyGradient)"/>
+                  
+                  <!-- Sun -->
+                  <g id="sun-group">
+                    <circle id="sun" cx="850" cy="100" r="50" fill="#fde047" opacity="0.9">
+                      <animate attributeName="r" values="50;53;50" dur="3s" repeatCount="indefinite"/>
+                    </circle>
+                  </g>
+                  
+                  <!-- Pollution Haze -->
+                  <rect id="haze" x="0" y="0" width="1000" height="300" fill="#6b7280" opacity="0.3"/>
+                  
+                  <!-- Ground -->
+                  <rect x="0" y="500" width="1000" height="100" fill="#374151"/>
+                  <rect x="0" y="495" width="1000" height="5" fill="#4b5563"/>
+                  
+                  <!-- Green Spaces -->
+                  <g id="green-spaces" opacity="0.6">
+                    <ellipse cx="150" cy="510" rx="100" ry="40" fill="#22c55e"/>
+                    <circle cx="130" cy="480" r="25" fill="#10b981"/>
+                    <circle cx="170" cy="490" r="20" fill="#10b981"/>
+                    
+                    <ellipse cx="850" cy="515" rx="120" ry="45" fill="#22c55e"/>
+                    <circle cx="830" cy="485" r="28" fill="#10b981"/>
+                    <circle cx="870" cy="495" r="22" fill="#10b981"/>
+                    
+                    <ellipse cx="500" cy="520" rx="80" ry="35" fill="#22c55e"/>
+                    <circle cx="490" cy="500" r="18" fill="#10b981"/>
+                  </g>
+                  
+                  <!-- Buildings with Solar Panels -->
+                  <g id="buildings">
+                    <!-- Building 1 - Solar -->
+                    <rect x="100" y="320" width="100" height="180" fill="#0891b2" rx="4"/>
+                    <g id="solar-panels-1" opacity="0.8">
+                      <rect x="105" y="325" width="90" height="45" fill="#1e3a8a" rx="2"/>
+                      <line x1="105" y1="340" x2="195" y2="340" stroke="#3b82f6" stroke-width="1.5"/>
+                      <line x1="105" y1="355" x2="195" y2="355" stroke="#3b82f6" stroke-width="1.5"/>
+                      <line x1="127" y1="325" x2="127" y2="370" stroke="#3b82f6" stroke-width="1.5"/>
+                      <line x1="150" y1="325" x2="150" y2="370" stroke="#3b82f6" stroke-width="1.5"/>
+                      <line x1="173" y1="325" x2="173" y2="370" stroke="#3b82f6" stroke-width="1.5"/>
+                    </g>
+                    <text x="150" y="440" fill="white" font-size="12" text-anchor="middle" font-weight="bold">SOLAR</text>
+                    
+                    <!-- Building 2 - Green -->
+                    <rect x="230" y="280" width="110" height="220" fill="#059669" rx="4"/>
+                    <rect x="230" y="275" width="110" height="8" fill="#10b981" rx="2"/>
+                    <circle cx="255" cy="272" r="7" fill="#22c55e"/>
+                    
+                    <!-- Building 3 - Factory -->
+                    <rect x="370" y="350" width="90" height="150" fill="#4b5563" rx="3"/>
+                    <rect x="400" y="310" width="25" height="40" fill="#6b7280"/>
+                    <rect x="440" y="320" width="20" height="30" fill="#6b7280"/>
+                    
+                    <!-- Factory Smoke -->
+                    <g id="factory-smoke" opacity="0.6">
+                      <ellipse cx="412" cy="295" rx="18" ry="12" fill="#6b7280">
+                        <animate attributeName="cy" values="295;270;295" dur="2.5s" repeatCount="indefinite"/>
+                        <animate attributeName="opacity" values="0.6;0.2;0.6" dur="2.5s" repeatCount="indefinite"/>
+                      </ellipse>
+                      <ellipse cx="450" cy="305" rx="15" ry="10" fill="#6b7280">
+                        <animate attributeName="cy" values="305;280;305" dur="3s" repeatCount="indefinite"/>
+                        <animate attributeName="opacity" values="0.5;0.1;0.5" dur="3s" repeatCount="indefinite"/>
+                      </ellipse>
+                    </g>
+                    
+                    <!-- Building 4 - Solar -->
+                    <rect x="490" y="250" width="120" height="250" fill="#0d9488" rx="4"/>
+                    <g id="solar-panels-2" opacity="0.8">
+                      <rect x="495" y="255" width="110" height="50" fill="#1e3a8a" rx="2"/>
+                      <line x1="495" y1="272" x2="605" y2="272" stroke="#3b82f6" stroke-width="1.5"/>
+                      <line x1="495" y1="290" x2="605" y2="290" stroke="#3b82f6" stroke-width="1.5"/>
+                      <line x1="522" y1="255" x2="522" y2="305" stroke="#3b82f6" stroke-width="1.5"/>
+                      <line x1="550" y1="255" x2="550" y2="305" stroke="#3b82f6" stroke-width="1.5"/>
+                      <line x1="578" y1="255" x2="578" y2="305" stroke="#3b82f6" stroke-width="1.5"/>
+                    </g>
+                    
+                    <!-- Building 5 - Residential -->
+                    <rect x="640" y="350" width="100" height="150" fill="#475569" rx="3"/>
+                    
+                    <!-- Building 6 - Waste Management -->
+                    <rect x="770" y="380" width="140" height="120" fill="#1e40af" rx="4"/>
+                    <text x="840" y="445" fill="white" font-size="14" text-anchor="middle" font-weight="bold">♻️ WASTE</text>
+                    <g id="waste-facility">
+                      <rect x="785" y="395" width="25" height="15" fill="#10b981" rx="2"/>
+                      <rect x="820" y="395" width="25" height="15" fill="#10b981" rx="2"/>
+                      <rect x="855" y="395" width="25" height="15" fill="#10b981" rx="2"/>
+                    </g>
+                  </g>
+                  
+                  <!-- Vehicles -->
+                  <g id="vehicles">
+                    <!-- Fossil Fuel Car -->
+                    <g id="fossil-car">
+                      <rect x="280" y="505" width="50" height="20" fill="#ef4444" rx="5"/>
+                      <circle cx="293" cy="530" r="7" fill="#1f2937"/>
+                      <circle cx="320" cy="530" r="7" fill="#1f2937"/>
+                      <ellipse id="car-exhaust" cx="273" cy="515" rx="10" ry="6" fill="#6b7280" opacity="0.7"/>
+                    </g>
+                    
+                    <!-- Electric Car -->
+                    <rect x="450" y="505" width="50" height="20" fill="#10b981" rx="5"/>
+                    <circle cx="463" cy="530" r="7" fill="#1f2937"/>
+                    <circle cx="490" cy="530" r="7" fill="#1f2937"/>
+                    <text x="475" y="518" fill="#fde047" font-size="12" font-weight="bold">⚡</text>
+                  </g>
+                  
+                  <!-- Waste Piles -->
+                  <g id="waste-piles" opacity="0.7">
+                    <ellipse cx="700" cy="510" rx="40" ry="15" fill="#8b5cf6"/>
+                    <ellipse cx="720" cy="505" rx="35" ry="12" fill="#a78bfa"/>
+                    <text x="710" y="512" fill="white" font-size="10" font-weight="bold">🗑️</text>
+                  </g>
+                  
+                </svg>
+                
+              </div>
+            </div>
+            
+          </div>
+        </div>
+      </section>
+
+      <!-- Physics Screen -->
+      <section id="screen-physics" class="hidden h-full p-6 overflow-auto">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          
+          <!-- Solar Energy -->
+          <div class="glass-panel rounded-2xl p-6 animate-fadeIn">
+            <h3 class="title-font text-xl font-bold text-emerald-400 mb-4 flex items-center gap-2">
+              <span class="text-2xl">☀️</span> Konversi Energi Panel Surya
+            </h3>
+            
+            <div class="bg-gray-800/50 rounded-xl p-6 mb-4">
+              <svg viewBox="0 0 500 200" class="w-full">
+                <!-- Sun -->
+                <circle cx="80" cy="70" r="40" fill="#fde047">
+                  <animate attributeName="r" values="40;43;40" dur="2s" repeatCount="indefinite"/>
+                </circle>
+                <g>
+                  <line x1="80" y1="20" x2="80" y2="5" stroke="#fde047" stroke-width="3"/>
+                  <line x1="80" y1="120" x2="80" y2="135" stroke="#fde047" stroke-width="3"/>
+                  <line x1="30" y1="70" x2="15" y2="70" stroke="#fde047" stroke-width="3"/>
+                  <line x1="130" y1="70" x2="145" y2="70" stroke="#fde047" stroke-width="3"/>
+                </g>
+                
+                <!-- Light Rays -->
+                <line x1="120" y1="70" x2="200" y2="100" stroke="#fde047" stroke-width="3" opacity="0.7">
+                  <animate attributeName="opacity" values="0.4;1;0.4" dur="1.5s" repeatCount="indefinite"/>
+                </line>
+                <line x1="110" y1="90" x2="210" y2="115" stroke="#fde047" stroke-width="3" opacity="0.7">
+                  <animate attributeName="opacity" values="0.4;1;0.4" dur="1.5s" repeatCount="indefinite" begin="0.3s"/>
+                </line>
+                
+                <!-- Solar Panel -->
+                <rect x="200" y="85" width="90" height="70" fill="#1e3a8a" rx="4" stroke="#3b82f6" stroke-width="2"/>
+                <line x1="200" y1="105" x2="290" y2="105" stroke="#3b82f6" stroke-width="1.5"/>
+                <line x1="200" y1="125" x2="290" y2="125" stroke="#3b82f6" stroke-width="1.5"/>
+                <line x1="200" y1="145" x2="290" y2="145" stroke="#3b82f6" stroke-width="1.5"/>
+                <line x1="230" y1="85" x2="230" y2="155" stroke="#3b82f6" stroke-width="1.5"/>
+                <line x1="260" y1="85" x2="260" y2="155" stroke="#3b82f6" stroke-width="1.5"/>
+                
+                <!-- Arrow -->
+                <path d="M300 120 L340 120" stroke="#10b981" stroke-width="3" marker-end="url(#arrow1)"/>
+                
+                <!-- Battery/Storage -->
+                <rect x="350" y="100" width="50" height="60" fill="#374151" rx="4" stroke="#10b981" stroke-width="2"/>
+                <rect x="360" y="95" width="30" height="10" fill="#374151"/>
+                <rect x="355" y="115" width="40" height="35" fill="#10b981" opacity="0.8">
+                  <animate attributeName="height" values="10;35;10" dur="3s" repeatCount="indefinite"/>
+                  <animate attributeName="y" values="140;115;140" dur="3s" repeatCount="indefinite"/>
+                </rect>
+                <text x="375" y="135" fill="white" font-size="20" text-anchor="middle">⚡</text>
+                
+                <!-- Arrow to Building -->
+                <path d="M410 130 L450 130" stroke="#3b82f6" stroke-width="3" marker-end="url(#arrow2)"/>
+                
+                <!-- Building -->
+                <rect x="450" y="90" width="40" height="70" fill="#0891b2" rx="2"/>
+                <rect x="455" y="100" width="10" height="12" fill="#7dd3fc"/>
+                <rect x="470" y="100" width="10" height="12" fill="#7dd3fc"/>
+                <rect x="455" y="120" width="10" height="12" fill="#7dd3fc"/>
+                <rect x="470" y="120" width="10" height="12" fill="#7dd3fc"/>
+                
+                <defs>
+                  <marker id="arrow1" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+                    <polygon points="0 0, 10 3.5, 0 7" fill="#10b981"/>
+                  </marker>
+                  <marker id="arrow2" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+                    <polygon points="0 0, 10 3.5, 0 7" fill="#3b82f6"/>
+                  </marker>
+                </defs>
+                
+                <!-- Labels -->
+                <text x="80" y="160" fill="#fde047" font-size="12" text-anchor="middle" font-weight="bold">Energi Matahari</text>
+                <text x="245" y="180" fill="#3b82f6" font-size="12" text-anchor="middle" font-weight="bold">Panel Surya</text>
+                <text x="375" y="180" fill="#10b981" font-size="12" text-anchor="middle" font-weight="bold">Listrik DC</text>
+                <text x="470" y="180" fill="#0891b2" font-size="12" text-anchor="middle" font-weight="bold">Rumah</text>
+              </svg>
+            </div>
+            
+            <div class="bg-emerald-500/10 rounded-xl p-4 border border-emerald-500/30">
+              <h4 class="text-sm font-semibold text-emerald-400 mb-2">📐 Rumus Daya Panel Surya</h4>
+              <p class="text-white text-lg mb-2">P = A × η × I</p>
+              <p class="text-xs text-gray-400">
+                <strong>P</strong> = Daya (Watt)<br>
+                <strong>A</strong> = Luas panel (m²)<br>
+                <strong>η</strong> = Efisiensi panel (15-20%)<br>
+                <strong>I</strong> = Intensitas cahaya matahari (1000 W/m²)
+              </p>
+            </div>
+          </div>
+          
+          <!-- CO2 and Greenhouse Effect -->
+          <div class="glass-panel rounded-2xl p-6 animate-fadeIn" style="animation-delay: 0.2s;">
+            <h3 class="title-font text-xl font-bold text-red-400 mb-4 flex items-center gap-2">
+              <span class="text-2xl">💨</span> Emisi CO₂ & Efek Rumah Kaca
+            </h3>
+            
+            <div class="bg-gray-800/50 rounded-xl p-6 mb-4">
+              <svg viewBox="0 0 500 250" class="w-full">
+                <!-- Ground -->
+                <rect x="30" y="180" width="440" height="60" fill="#22c55e" rx="4"/>
+                <text x="250" y="215" fill="white" font-size="14" text-anchor="middle" font-weight="bold">Permukaan Bumi</text>
+                
+                <!-- Atmosphere -->
+                <rect x="30" y="50" width="440" height="130" fill="#3b82f6" opacity="0.15" rx="4"/>
+                <path d="M30 100 Q250 80 470 100" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="5,5"/>
+                
+                <!-- Sun Rays -->
+                <line x1="80" y1="10" x2="120" y2="100" stroke="#fde047" stroke-width="4">
+                  <animate attributeName="opacity" values="0.5;1;0.5" dur="2s" repeatCount="indefinite"/>
+                </line>
+                <line x1="200" y1="10" x2="220" y2="100" stroke="#fde047" stroke-width="4">
+                  <animate attributeName="opacity" values="0.5;1;0.5" dur="2s" repeatCount="indefinite" begin="0.5s"/>
+                </line>
+                <line x1="320" y1="10" x2="300" y2="100" stroke="#fde047" stroke-width="4">
+                  <animate attributeName="opacity" values="0.5;1;0.5" dur="2s" repeatCount="indefinite" begin="1s"/>
+                </line>
+                
+                <!-- Infrared Reflection -->
+                <line x1="140" y1="180" x2="160" y2="120" stroke="#ef4444" stroke-width="3" stroke-dasharray="6,4">
+                  <animate attributeName="opacity" values="0.3;0.9;0.3" dur="2s" repeatCount="indefinite"/>
+                </line>
+                <line x1="160" y1="120" x2="180" y2="160" stroke="#ef4444" stroke-width="3" stroke-dasharray="6,4">
+                  <animate attributeName="opacity" values="0.3;0.9;0.3" dur="2s" repeatCount="indefinite" begin="0.3s"/>
+                </line>
+                <line x1="280" y1="180" x2="300" y2="130" stroke="#ef4444" stroke-width="3" stroke-dasharray="6,4">
+                  <animate attributeName="opacity" values="0.3;0.9;0.3" dur="2s" repeatCount="indefinite" begin="0.6s"/>
+                </line>
+                
+                <!-- CO2 Molecules -->
+                <g>
+                  <circle cx="160" cy="120" r="10" fill="#6b7280" opacity="0.8">
+                    <animate attributeName="cy" values="120;115;120" dur="3s" repeatCount="indefinite"/>
+                  </circle>
+                  <text x="160" y="124" fill="white" font-size="8" text-anchor="middle" font-weight="bold">CO₂</text>
+                </g>
+                <g>
+                  <circle cx="300" cy="130" r="10" fill="#6b7280" opacity="0.8">
+                    <animate attributeName="cy" values="130;125;130" dur="2.5s" repeatCount="indefinite"/>
+                  </circle>
+                  <text x="300" y="134" fill="white" font-size="8" text-anchor="middle" font-weight="bold">CO₂</text>
+                </g>
+                <g>
+                  <circle cx="380" cy="110" r="10" fill="#6b7280" opacity="0.8">
+                    <animate attributeName="cy" values="110;105;110" dur="3.5s" repeatCount="indefinite"/>
+                  </circle>
+                  <text x="380" y="114" fill="white" font-size="8" text-anchor="middle" font-weight="bold">CO₂</text>
+                </g>
+                
+                <!-- Labels -->
+                <text x="250" y="30" fill="#fde047" font-size="12" text-anchor="middle">☀️ Radiasi Matahari</text>
+                <text x="250" y="75" fill="#6b7280" font-size="11" text-anchor="middle">Atmosfer (CO₂, CH₄)</text>
+                <text x="200" y="145" fill="#ef4444" font-size="10" text-anchor="middle">↕️ Radiasi Inframerah</text>
+              </svg>
+            </div>
+            
+            <div class="bg-red-500/10 rounded-xl p-4 border border-red-500/30">
+              <p class="text-xs text-gray-300">
+                ⚠️ <strong class="text-red-400">Efek Rumah Kaca:</strong> Gas CO₂ dan CH₄ menyerap radiasi inframerah dari bumi dan memantulkannya kembali, menyebabkan peningkatan suhu global. 
+                <strong class="text-emerald-400">Solusi:</strong> Kurangi pembakaran BBM, tambah panel surya dan ruang hijau.
+              </p>
+            </div>
+          </div>
+          
+          <!-- Photosynthesis -->
+          <div class="glass-panel rounded-2xl p-6 animate-fadeIn" style="animation-delay: 0.4s;">
+            <h3 class="title-font text-xl font-bold text-green-400 mb-4 flex items-center gap-2">
+              <span class="text-2xl">🌳</span> Fotosintesis & Penyerapan CO₂
+            </h3>
+            
+            <div class="bg-gray-800/50 rounded-xl p-6 mb-4">
+              <svg viewBox="0 0 500 220" class="w-full">
+                <!-- Tree -->
+                <circle cx="100" cy="100" r="50" fill="#22c55e"/>
+                <circle cx="80" cy="90" r="35" fill="#10b981"/>
+                <circle cx="120" cy="90" r="35" fill="#10b981"/>
+                <rect x="92" y="130" width="16" height="70" fill="#92400e" rx="2"/>
+                
+                <!-- Sun -->
+                <circle cx="400" cy="60" r="30" fill="#fde047" opacity="0.9"/>
+                <line x1="370" y1="60" x2="350" y2="60" stroke="#fde047" stroke-width="2"/>
+                <line x1="430" y1="60" x2="450" y2="60" stroke="#fde047" stroke-width="2"/>
+                <line x1="400" y1="30" x2="400" y2="10" stroke="#fde047" stroke-width="2"/>
+                <line x1="400" y1="90" x2="400" y2="110" stroke="#fde047" stroke-width="2"/>
+                
+                <!-- Sunlight to Tree -->
+                <line x1="380" y1="70" x2="150" y2="100" stroke="#fde047" stroke-width="3" opacity="0.6">
+                  <animate attributeName="opacity" values="0.3;0.8;0.3" dur="2s" repeatCount="indefinite"/>
+                </line>
+                
+                <!-- CO2 Input -->
+                <g>
+                  <circle cx="30" cy="100" r="12" fill="#6b7280" opacity="0.7"/>
+                  <text x="30" y="104" fill="white" font-size="9" text-anchor="middle" font-weight="bold">CO₂</text>
+                  <path d="M45 100 L70 100" stroke="#6b7280" stroke-width="2" marker-end="url(#arrow-co2)"/>
+                </g>
+                
+                <!-- O2 Output -->
+                <g>
+                  <path d="M130 100 L170 100" stroke="#3b82f6" stroke-width="2" marker-end="url(#arrow-o2)"/>
+                  <circle cx="190" cy="100" r="12" fill="#3b82f6" opacity="0.7"/>
+                  <text x="190" y="104" fill="white" font-size="9" text-anchor="middle" font-weight="bold">O₂</text>
+                </g>
+                
+                <!-- Chemical Equation -->
+                <rect x="50" y="180" width="400" height="30" fill="#1f2937" rx="4"/>
+                <text x="250" y="200" fill="#10b981" font-size="14" text-anchor="middle" font-weight="bold">
+                  6CO₂ + 6H₂O + cahaya → C₆H₁₂O₆ + 6O₂
+                </text>
+                
+                <defs>
+                  <marker id="arrow-co2" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+                    <polygon points="0 0, 8 3, 0 6" fill="#6b7280"/>
+                  </marker>
+                  <marker id="arrow-o2" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+                    <polygon points="0 0, 8 3, 0 6" fill="#3b82f6"/>
+                  </marker>
+                </defs>
+              </svg>
+            </div>
+            
+            <div class="bg-green-500/10 rounded-xl p-4 border border-green-500/30">
+              <p class="text-xs text-gray-300">
+                🌿 <strong class="text-green-400">Fotosintesis:</strong> Pohon menyerap CO₂ dan menghasilkan O₂ dengan bantuan cahaya matahari. 
+                1 pohon dewasa dapat menyerap sekitar <strong>22 kg CO₂ per tahun</strong>.
+              </p>
+            </div>
+          </div>
+          
+          <!-- Waste to Methane -->
+          <div class="glass-panel rounded-2xl p-6 animate-fadeIn" style="animation-delay: 0.6s;">
+            <h3 class="title-font text-xl font-bold text-purple-400 mb-4 flex items-center gap-2">
+              <span class="text-2xl">♻️</span> Dekomposisi Sampah & Gas Metana
+            </h3>
+            
+            <div class="bg-gray-800/50 rounded-xl p-6 mb-4">
+              <svg viewBox="0 0 500 200" class="w-full">
+                <!-- Waste Pile -->
+                <ellipse cx="120" cy="140" rx="70" ry="30" fill="#8b5cf6" opacity="0.7"/>
+                <ellipse cx="140" cy="130" rx="60" ry="25" fill="#a78bfa" opacity="0.7"/>
+                <text x="120" y="145" fill="white" font-size="24" text-anchor="middle">🗑️</text>
+                
+                <!-- Methane Gas Rising -->
+                <g opacity="0.7">
+                  <circle cx="120" cy="110" r="10" fill="#6b7280">
+                    <animate attributeName="cy" values="110;80;110" dur="3s" repeatCount="indefinite"/>
+                    <animate attributeName="opacity" values="0.7;0.2;0.7" dur="3s" repeatCount="indefinite"/>
+                  </circle>
+                  <text x="120" y="114" fill="white" font-size="8" text-anchor="middle" font-weight="bold">CH₄</text>
+                </g>
+                <g opacity="0.7">
+                  <circle cx="150" cy="115" r="9" fill="#6b7280">
+                    <animate attributeName="cy" values="115;85;115" dur="3.5s" repeatCount="indefinite"/>
+                    <animate attributeName="opacity" values="0.6;0.1;0.6" dur="3.5s" repeatCount="indefinite"/>
+                  </circle>
+                  <text x="150" y="119" fill="white" font-size="7" text-anchor="middle" font-weight="bold">CH₄</text>
+                </g>
+                
+                <!-- Arrow -->
+                <path d="M220 140 L280 140" stroke="#10b981" stroke-width="4" marker-end="url(#arrow-recycle)"/>
+                
+                <!-- Recycling Facility -->
+                <rect x="300" y="100" width="120" height="80" fill="#1e40af" rx="4"/>
+                <text x="360" y="145" fill="white" font-size="16" text-anchor="middle" font-weight="bold">♻️ Pengolahan</text>
+                
+                <!-- Output -->
+                <g>
+                  <path d="M430 140 L470 140" stroke="#22c55e" stroke-width="3" marker-end="url(#arrow-clean)"/>
+                  <circle cx="480" cy="140" r="15" fill="#22c55e" opacity="0.8"/>
+                  <text x="480" y="145" fill="white" font-size="18" text-anchor="middle">✓</text>
+                </g>
+                
+                <!-- Info Boxes -->
+                <rect x="20" y="20" width="200" height="50" fill="#ef4444" opacity="0.2" rx="4"/>
+                <text x="120" y="40" fill="#ef4444" font-size="12" text-anchor="middle" font-weight="bold">Tanpa Pengolahan:</text>
+                <text x="120" y="58" fill="#fca5a5" font-size="11" text-anchor="middle">Gas CH₄ (23x lebih kuat dari CO₂)</text>
+                
+                <rect x="280" y="20" width="200" height="50" fill="#10b981" opacity="0.2" rx="4"/>
+                <text x="380" y="40" fill="#10b981" font-size="12" text-anchor="middle" font-weight="bold">Dengan Pengolahan:</text>
+                <text x="380" y="58" fill="#6ee7b7" font-size="11" text-anchor="middle">↓ 70% emisi gas rumah kaca</text>
+                
+                <defs>
+                  <marker id="arrow-recycle" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+                    <polygon points="0 0, 10 3.5, 0 7" fill="#10b981"/>
+                  </marker>
+                  <marker id="arrow-clean" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+                    <polygon points="0 0, 10 3.5, 0 7" fill="#22c55e"/>
+                  </marker>
+                </defs>
+              </svg>
+            </div>
+            
+            <div class="bg-blue-500/10 rounded-xl p-4 border border-blue-500/30">
+              <p class="text-xs text-gray-300">
+                📊 <strong class="text-purple-400">Fakta:</strong> Gas metana (CH₄) dari sampah organik memiliki potensi pemanasan global 
+                <strong class="text-red-400">23 kali lebih kuat</strong> dari CO₂. Pengolahan sampah yang baik dapat mengurangi emisi hingga 70%.
+              </p>
+            </div>
+          </div>
+          
+        </div>
+      </section>
+
+      <!-- Evaluation Screen -->
+      <section id="screen-evaluation" class="hidden h-full p-6 overflow-auto">
+        <div class="max-w-7xl mx-auto">
+          
+          <div class="text-center mb-8 animate-fadeIn">
+            <h2 class="title-font text-3xl font-bold text-emerald-400 mb-2">📊 Hasil Evaluasi Simulasi</h2>
+            <p class="text-gray-400">Analisis perubahan parameter lingkungan berdasarkan input Anda</p>
+          </div>
+          
+          <!-- Comparison Charts -->
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+            
+            <!-- CO2 Chart -->
+            <div class="glass-panel rounded-2xl p-6 animate-fadeIn">
+              <h4 class="text-sm font-semibold text-red-400 mb-4 flex items-center gap-2">
+                <span class="text-xl">💨</span> Emisi CO₂ (kg)
+              </h4>
+              <div class="flex items-end justify-around h-40 mb-4">
+                <div class="text-center">
+                  <div class="w-20 bg-red-500/80 rounded-t-lg transition-all duration-1000" id="eval-co2-before" style="height: 120px;"></div>
+                  <p class="text-xs text-gray-400 mt-2">Awal</p>
+                  <p id="eval-co2-before-val" class="text-sm font-bold text-red-400">800 kg</p>
+                </div>
+                <div class="text-center">
+                  <div class="w-20 bg-emerald-500/80 rounded-t-lg transition-all duration-1000" id="eval-co2-after" style="height: 60px;"></div>
+                  <p class="text-xs text-gray-400 mt-2">Sekarang</p>
+                  <p id="eval-co2-after-val" class="text-sm font-bold text-emerald-400">400 kg</p>
+                </div>
+              </div>
+              <p id="eval-co2-change" class="text-center text-sm text-emerald-400 font-semibold">↓ -50% pengurangan</p>
+            </div>
+            
+            <!-- Temperature Chart -->
+            <div class="glass-panel rounded-2xl p-6 animate-fadeIn" style="animation-delay: 0.1s;">
+              <h4 class="text-sm font-semibold text-orange-400 mb-4 flex items-center gap-2">
+                <span class="text-xl">🌡️</span> Suhu Udara (°C)
+              </h4>
+              <div class="flex items-end justify-around h-40 mb-4">
+                <div class="text-center">
+                  <div class="w-20 bg-orange-500/80 rounded-t-lg transition-all duration-1000" id="eval-temp-before" style="height: 100px;"></div>
+                  <p class="text-xs text-gray-400 mt-2">Awal</p>
+                  <p id="eval-temp-before-val" class="text-sm font-bold text-orange-400">35°C</p>
+                </div>
+                <div class="text-center">
+                  <div class="w-20 bg-cyan-500/80 rounded-t-lg transition-all duration-1000" id="eval-temp-after" style="height: 55px;"></div>
+                  <p class="text-xs text-gray-400 mt-2">Sekarang</p>
+                  <p id="eval-temp-after-val" class="text-sm font-bold text-cyan-400">28°C</p>
+                </div>
+              </div>
+              <p id="eval-temp-change" class="text-center text-sm text-cyan-400 font-semibold">↓ -7°C penurunan</p>
+            </div>
+            
+            <!-- AQI Chart -->
+            <div class="glass-panel rounded-2xl p-6 animate-fadeIn" style="animation-delay: 0.2s;">
+              <h4 class="text-sm font-semibold text-yellow-400 mb-4 flex items-center gap-2">
+                <span class="text-xl">🌫️</span> Kualitas Udara (AQI)
+              </h4>
+              <div class="flex items-end justify-around h-40 mb-4">
+                <div class="text-center">
+                  <div class="w-20 bg-orange-500/80 rounded-t-lg transition-all duration-1000" id="eval-aqi-before" style="height: 90px;"></div>
+                  <p class="text-xs text-gray-400 mt-2">Awal</p>
+                  <p id="eval-aqi-before-val" class="text-sm font-bold text-orange-400">120 AQI</p>
+                </div>
+                <div class="text-center">
+                  <div class="w-20 bg-green-500/80 rounded-t-lg transition-all duration-1000" id="eval-aqi-after" style="height: 35px;"></div>
+                  <p class="text-xs text-gray-400 mt-2">Sekarang</p>
+                  <p id="eval-aqi-after-val" class="text-sm font-bold text-green-400">45 AQI</p>
+                </div>
+              </div>
+              <p id="eval-aqi-change" class="text-center text-sm text-green-400 font-semibold">↑ Baik (dari Tidak Sehat)</p>
+            </div>
+            
+            <!-- Energy Chart -->
+            <div class="glass-panel rounded-2xl p-6 animate-fadeIn" style="animation-delay: 0.3s;">
+              <h4 class="text-sm font-semibold text-purple-400 mb-4 flex items-center gap-2">
+                <span class="text-xl">⚡</span> Konsumsi Energi (kWh)
+              </h4>
+              <div class="flex items-end justify-around h-40 mb-4">
+                <div class="text-center">
+                  <div class="w-20 bg-purple-500/80 rounded-t-lg transition-all duration-1000" id="eval-energy-before" style="height: 110px;"></div>
+                  <p class="text-xs text-gray-400 mt-2">Awal</p>
+                  <p id="eval-energy-before-val" class="text-sm font-bold text-purple-400">1200 kWh</p>
+                </div>
+                <div class="text-center">
+                  <div class="w-20 bg-emerald-500/80 rounded-t-lg transition-all duration-1000" id="eval-energy-after" style="height: 65px;"></div>
+                  <p class="text-xs text-gray-400 mt-2">Sekarang</p>
+                  <p id="eval-energy-after-val" class="text-sm font-bold text-emerald-400">700 kWh</p>
+                </div>
+              </div>
+              <p id="eval-energy-change" class="text-center text-sm text-emerald-400 font-semibold">↓ -42% pengurangan</p>
+            </div>
+            
+            <!-- Waste Chart -->
+            <div class="glass-panel rounded-2xl p-6 animate-fadeIn" style="animation-delay: 0.4s;">
+              <h4 class="text-sm font-semibold text-blue-400 mb-4 flex items-center gap-2">
+                <span class="text-xl">🗑️</span> Volume Sampah (ton)
+              </h4>
+              <div class="flex items-end justify-around h-40 mb-4">
+                <div class="text-center">
+                  <div class="w-20 bg-gray-500/80 rounded-t-lg transition-all duration-1000" id="eval-waste-before" style="height: 105px;"></div>
+                  <p class="text-xs text-gray-400 mt-2">Awal</p>
+                  <p id="eval-waste-before-val" class="text-sm font-bold text-gray-400">200 ton</p>
+                </div>
+                <div class="text-center">
+                  <div class="w-20 bg-blue-500/80 rounded-t-lg transition-all duration-1000" id="eval-waste-after" style="height: 50px;"></div>
+                  <p class="text-xs text-gray-400 mt-2">Sekarang</p>
+                  <p id="eval-waste-after-val" class="text-sm font-bold text-blue-400">95 ton</p>
+                </div>
+              </div>
+              <p id="eval-waste-change" class="text-center text-sm text-blue-400 font-semibold">↓ -52% pengurangan</p>
+            </div>
+            
+            <!-- Methane Chart -->
+            <div class="glass-panel rounded-2xl p-6 animate-fadeIn" style="animation-delay: 0.5s;">
+              <h4 class="text-sm font-semibold text-purple-400 mb-4 flex items-center gap-2">
+                <span class="text-xl">💨</span> Gas Metana (kg CH₄)
+              </h4>
+              <div class="flex items-end justify-around h-40 mb-4">
+                <div class="text-center">
+                  <div class="w-20 bg-red-500/80 rounded-t-lg transition-all duration-1000" id="eval-methane-before" style="height: 95px;"></div>
+                  <p class="text-xs text-gray-400 mt-2">Awal</p>
+                  <p id="eval-methane-before-val" class="text-sm font-bold text-red-400">70 kg</p>
+                </div>
+                <div class="text-center">
+                  <div class="w-20 bg-emerald-500/80 rounded-t-lg transition-all duration-1000" id="eval-methane-after" style="height: 40px;"></div>
+                  <p class="text-xs text-gray-400 mt-2">Sekarang</p>
+                  <p id="eval-methane-after-val" class="text-sm font-bold text-emerald-400">30 kg</p>
+                </div>
+              </div>
+              <p id="eval-methane-change" class="text-center text-sm text-emerald-400 font-semibold">↓ -57% pengurangan</p>
+            </div>
+            
+          </div>
+          
+          <!-- Summary Panel -->
+          <div class="glass-panel rounded-2xl p-8 animate-fadeIn" style="animation-delay: 0.6s;">
+            <h3 class="title-font text-2xl font-bold text-emerald-400 mb-6 text-center flex items-center justify-center gap-2">
+              <span class="text-3xl">✅</span> Ringkasan & Rekomendasi
+            </h3>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              
+              <div class="bg-emerald-500/10 rounded-xl p-5 border border-emerald-500/30">
+                <h4 class="text-sm font-semibold text-emerald-400 mb-3">🎯 Konfigurasi Saat Ini</h4>
+                <div class="space-y-2 text-sm text-gray-300">
+                  <div class="flex justify-between">
+                    <span>☀️ Panel Surya:</span>
+                    <span id="sum-solar" class="text-emerald-400 font-bold">50%</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span>⛽ Bahan Bakar Minyak:</span>
+                    <span id="sum-fossil" class="text-red-400 font-bold">60%</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span>🌳 Ruang Hijau:</span>
+                    <span id="sum-green" class="text-green-400 font-bold">40%</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span>♻️ Pengolahan Sampah:</span>
+                    <span id="sum-waste" class="text-blue-400 font-bold">30%</span>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="bg-blue-500/10 rounded-xl p-5 border border-blue-500/30">
+                <h4 class="text-sm font-semibold text-blue-400 mb-3">💡 Rekomendasi Peningkatan</h4>
+                <ul class="space-y-2 text-sm text-gray-300">
+                  <li id="rec-solar" class="flex items-start gap-2">
+                    <span class="text-emerald-400">▶</span>
+                    <span>Tambah panel surya ke 80% untuk energi lebih bersih</span>
+                  </li>
+                  <li id="rec-fossil" class="flex items-start gap-2">
+                    <span class="text-red-400">▶</span>
+                    <span>Kurangi BBM ke 20% untuk emisi lebih rendah</span>
+                  </li>
+                  <li id="rec-green" class="flex items-start gap-2">
+                    <span class="text-green-400">▶</span>
+                    <span>Tingkatkan ruang hijau ke 70% untuk penyerapan CO₂ optimal</span>
+                  </li>
+                  <li id="rec-waste" class="flex items-start gap-2">
+                    <span class="text-blue-400">▶</span>
+                    <span>Maksimalkan pengolahan sampah ke 80% untuk kurangi metana</span>
+                  </li>
+                </ul>
+              </div>
+              
+            </div>
+            
+            <div class="mt-6 text-center">
+              <button onclick="showScreen('simulation')" class="px-6 py-3 bg-gradient-to-r from-emerald-500 to-green-600 rounded-xl font-semibold hover:from-emerald-400 hover:to-green-500 transition-all transform hover:scale-105 shadow-lg shadow-emerald-500/30">
+                🔄 Kembali ke Simulasi
+              </button>
+            </div>
+          </div>
+          
+        </div>
+      </section>
+      
+    </main>
+  </div>
+
+  <script>
+    const defaultConfig = {
+      main_title: 'EcoCity Physics Lab',
+      subtitle: 'Simulasi Fisika Kota Berkelanjutan',
+      background_color: '#111827',
+      primary_color: '#10b981',
+      text_color: '#f1f5f9',
+      secondary_color: '#3b82f6',
+      accent_color: '#fde047'
+    };
+
+    const initialValues = {
+      co2: 800,
+      temp: 35,
+      aqi: 120,
+      energy: 1200,
+      waste: 200,
+      methane: 70
+    };
+
+    let simState = {
+      solar: 50,
+      fossil: 60,
+      green: 40,
+      wasteManagement: 30
+    };
+
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig: defaultConfig,
+        onConfigChange: async (config) => {
+          const title = config.main_title || defaultConfig.main_title;
+          const subtitle = config.subtitle || defaultConfig.subtitle;
+          
+          document.getElementById('main-title').textContent = title;
+          document.getElementById('main-subtitle').textContent = subtitle;
+          document.getElementById('nav-title').textContent = title;
+          document.getElementById('nav-subtitle').textContent = subtitle;
+        },
+        mapToCapabilities: (config) => ({
+          recolorables: [
+            {
+              get: () => config.background_color || defaultConfig.background_color,
+              set: (value) => {
+                config.background_color = value;
+                window.elementSdk.setConfig({ background_color: value });
+              }
+            },
+            {
+              get: () => config.primary_color || defaultConfig.primary_color,
+              set: (value) => {
+                config.primary_color = value;
+                window.elementSdk.setConfig({ primary_color: value });
+              }
+            },
+            {
+              get: () => config.text_color || defaultConfig.text_color,
+              set: (value) => {
+                config.text_color = value;
+                window.elementSdk.setConfig({ text_color: value });
+              }
+            },
+            {
+              get: () => config.secondary_color || defaultConfig.secondary_color,
+              set: (value) => {
+                config.secondary_color = value;
+                window.elementSdk.setConfig({ secondary_color: value });
+              }
+            },
+            {
+              get: () => config.accent_color || defaultConfig.accent_color,
+              set: (value) => {
+                config.accent_color = value;
+                window.elementSdk.setConfig({ accent_color: value });
+              }
+            }
+          ],
+          borderables: [],
+          fontEditable: undefined,
+          fontSizeable: undefined
+        }),
+        mapToEditPanelValues: (config) => new Map([
+          ['main_title', config.main_title || defaultConfig.main_title],
+          ['subtitle', config.subtitle || defaultConfig.subtitle]
+        ])
+      });
+    }
+
+    function showScreen(screenId) {
+      document.querySelectorAll('[id^="screen-"]').forEach(screen => {
+        screen.classList.add('hidden');
+      });
+      
+      document.getElementById('screen-' + screenId).classList.remove('hidden');
+      
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.remove('active');
+      });
+      document.getElementById('btn-' + screenId).classList.add('active');
+      
+      if (screenId === 'evaluation') {
+        updateEvaluationCharts();
+      }
+    }
+
+    function updateSimulation() {
+      simState.solar = parseInt(document.getElementById('solar-slider').value);
+      simState.fossil = parseInt(document.getElementById('fossil-slider').value);
+      simState.green = parseInt(document.getElementById('green-slider').value);
+      simState.wasteManagement = parseInt(document.getElementById('waste-slider').value);
+      
+      document.getElementById('solar-value').textContent = simState.solar + '%';
+      document.getElementById('fossil-value').textContent = simState.fossil + '%';
+      document.getElementById('green-value').textContent = simState.green + '%';
+      document.getElementById('waste-value').textContent = simState.wasteManagement + '%';
+      
+      const co2Base = 800;
+      const co2FromFossil = simState.fossil * 5;
+      const co2ReductionSolar = simState.solar * 3;
+      const co2ReductionGreen = simState.green * 2.5;
+      const co2 = Math.max(50, co2Base + co2FromFossil - co2ReductionSolar - co2ReductionGreen);
+      
+      const tempBase = 35;
+      const tempFromFossil = simState.fossil * 0.08;
+      const tempReductionGreen = simState.green * 0.12;
+      const tempReductionSolar = simState.solar * 0.03;
+      const temp = Math.max(24, tempBase + tempFromFossil - tempReductionGreen - tempReductionSolar);
+      
+      const aqiBase = 120;
+      const aqiFromFossil = simState.fossil * 0.8;
+      const aqiImprovementGreen = simState.green * 0.9;
+      const aqiImprovementWaste = simState.wasteManagement * 0.4;
+      const aqi = Math.max(20, aqiBase + aqiFromFossil - aqiImprovementGreen - aqiImprovementWaste);
+      
+      const energyBase = 1200;
+      const energyReductionSolar = simState.solar * 7;
+      const energy = Math.max(200, energyBase - energyReductionSolar);
+      
+      const wasteBase = 200;
+      const wasteReduction = simState.wasteManagement * 1.3;
+      const waste = Math.max(20, wasteBase - wasteReduction);
+      
+      const methaneBase = 70;
+      const methaneReduction = simState.wasteManagement * 0.5;
+      const methane = Math.max(5, methaneBase - methaneReduction);
+      
+      document.getElementById('ind-co2').textContent = Math.round(co2) + ' kg';
+      document.getElementById('ind-temp').textContent = temp.toFixed(1) + '°C';
+      document.getElementById('ind-aqi').textContent = Math.round(aqi);
+      document.getElementById('ind-energy').textContent = Math.round(energy);
+      document.getElementById('ind-waste').textContent = Math.round(waste);
+      document.getElementById('ind-methane').textContent = Math.round(methane) + ' kg CH₄';
+      
+      const co2Change = ((co2 - initialValues.co2) / initialValues.co2 * 100).toFixed(0);
+      const energyChange = ((energy - initialValues.energy) / initialValues.energy * 100).toFixed(0);
+      const tempChange = (temp - initialValues.temp).toFixed(1);
+      
+      document.getElementById('ind-co2-change').textContent = (co2Change >= 0 ? '+' : '') + co2Change + '%';
+      document.getElementById('ind-co2-change').className = 'text-[10px] mt-1 ' + (co2Change <= 0 ? 'text-emerald-500' : 'text-red-500');
+      
+      document.getElementById('ind-energy-change').textContent = (energyChange >= 0 ? '+' : '') + energyChange + '% kWh';
+      document.getElementById('ind-energy-change').className = 'text-[10px] mt-1 ' + (energyChange <= 0 ? 'text-emerald-500' : 'text-red-500');
+      
+      document.getElementById('ind-temp-change').textContent = (tempChange >= 0 ? '+' : '') + tempChange + '°C';
+      document.getElementById('ind-temp-change').className = 'text-[10px] mt-1 ' + (tempChange <= 0 ? 'text-cyan-500' : 'text-orange-500');
+      
+      let aqiLabel = 'Baik';
+      let aqiColor = 'text-green-500';
+      if (aqi > 100) {
+        aqiLabel = 'Tidak Sehat';
+        aqiColor = 'text-red-500';
+      } else if (aqi > 50) {
+        aqiLabel = 'Sedang';
+        aqiColor = 'text-yellow-500';
+      }
+      document.getElementById('ind-aqi-label').textContent = aqiLabel;
+      document.getElementById('ind-aqi-label').className = 'text-[10px] mt-1 ' + aqiColor;
+      
+      updateCityVisuals(simState, co2, temp, aqi);
+    }
+
+    function updateCityVisuals(state, co2, temp, aqi) {
+      const pollutionLevel = co2 / 800;
+      
+      const skyTop = document.getElementById('sky-top');
+      const skyMid = document.getElementById('sky-mid');
+      const skyBottom = document.getElementById('sky-bottom');
+      
+      if (pollutionLevel > 0.7) {
+        skyTop.style.stopColor = '#374151';
+        skyMid.style.stopColor = '#6b7280';
+        skyBottom.style.stopColor = '#9ca3af';
+      } else if (pollutionLevel > 0.4) {
+        skyTop.style.stopColor = '#475569';
+        skyMid.style.stopColor = '#64748b';
+        skyBottom.style.stopColor = '#94a3b8';
+      } else {
+        skyTop.style.stopColor = '#1e3a8a';
+        skyMid.style.stopColor = '#3b82f6';
+        skyBottom.style.stopColor = '#60a5fa';
+      }
+      
+      const haze = document.getElementById('haze');
+      haze.setAttribute('opacity', Math.min(0.7, pollutionLevel * 0.9));
+      
+      const sun = document.getElementById('sun');
+      sun.setAttribute('opacity', Math.max(0.3, 1 - pollutionLevel * 0.7));
+      
+      const factorySmoke = document.getElementById('factory-smoke');
+      factorySmoke.setAttribute('opacity', Math.max(0.1, state.fossil / 100 * 0.8));
+      
+      const carExhaust = document.getElementById('car-exhaust');
+      carExhaust.setAttribute('opacity', Math.max(0.1, state.fossil / 100 * 0.9));
+      
+      const greenSpaces = document.getElementById('green-spaces');
+      greenSpaces.setAttribute('opacity', 0.3 + (state.green / 100 * 0.7));
+      
+      const solarPanels1 = document.getElementById('solar-panels-1');
+      const solarPanels2 = document.getElementById('solar-panels-2');
+      solarPanels1.setAttribute('opacity', 0.2 + (state.solar / 100 * 0.8));
+      solarPanels2.setAttribute('opacity', 0.2 + (state.solar / 100 * 0.8));
+      
+      const wastePiles = document.getElementById('waste-piles');
+      wastePiles.setAttribute('opacity', Math.max(0.1, (100 - state.wasteManagement) / 100 * 0.8));
+      
+      const wasteFacility = document.getElementById('waste-facility');
+      wasteFacility.setAttribute('opacity', 0.3 + (state.wasteManagement / 100 * 0.7));
+    }
+
+    function updateEvaluationCharts() {
+      const co2Base = 800;
+      const co2FromFossil = simState.fossil * 5;
+      const co2ReductionSolar = simState.solar * 3;
+      const co2ReductionGreen = simState.green * 2.5;
+      const currentCo2 = Math.max(50, co2Base + co2FromFossil - co2ReductionSolar - co2ReductionGreen);
+      
+      const tempBase = 35;
+      const tempFromFossil = simState.fossil * 0.08;
+      const tempReductionGreen = simState.green * 0.12;
+      const tempReductionSolar = simState.solar * 0.03;
+      const currentTemp = Math.max(24, tempBase + tempFromFossil - tempReductionGreen - tempReductionSolar);
+      
+      const aqiBase = 120;
+      const aqiFromFossil = simState.fossil * 0.8;
+      const aqiImprovementGreen = simState.green * 0.9;
+      const aqiImprovementWaste = simState.wasteManagement * 0.4;
+      const currentAqi = Math.max(20, aqiBase + aqiFromFossil - aqiImprovementGreen - aqiImprovementWaste);
+      
+      const energyBase = 1200;
+      const energyReductionSolar = simState.solar * 7;
+      const currentEnergy = Math.max(200, energyBase - energyReductionSolar);
+      
+      const wasteBase = 200;
+      const wasteReduction = simState.wasteManagement * 1.3;
+      const currentWaste = Math.max(20, wasteBase - wasteReduction);
+      
+      const methaneBase = 70;
+      const methaneReduction = simState.wasteManagement * 0.5;
+      const currentMethane = Math.max(5, methaneBase - methaneReduction);
+      
+      document.getElementById('eval-co2-after').style.height = (currentCo2 / initialValues.co2 * 120) + 'px';
+      document.getElementById('eval-co2-after-val').textContent = Math.round(currentCo2) + ' kg';
+      const co2Change = ((currentCo2 - initialValues.co2) / initialValues.co2 * 100).toFixed(0);
+      document.getElementById('eval-co2-change').textContent = (co2Change >= 0 ? '↑ +' : '↓ ') + Math.abs(co2Change) + '% perubahan';
+      document.getElementById('eval-co2-change').className = 'text-center text-sm font-semibold ' + (co2Change <= 0 ? 'text-emerald-400' : 'text-red-400');
+      
+      document.getElementById('eval-temp-after').style.height = ((currentTemp - 20) / (initialValues.temp - 20) * 100) + 'px';
+      document.getElementById('eval-temp-after-val').textContent = currentTemp.toFixed(0) + '°C';
+      const tempChange = (currentTemp - initialValues.temp).toFixed(0);
+      document.getElementById('eval-temp-change').textContent = (tempChange >= 0 ? '↑ +' : '↓ ') + Math.abs(tempChange) + '°C perubahan';
+      document.getElementById('eval-temp-change').className = 'text-center text-sm font-semibold ' + (tempChange <= 0 ? 'text-cyan-400' : 'text-orange-400');
+      
+      document.getElementById('eval-aqi-after').style.height = (currentAqi / initialValues.aqi * 90) + 'px';
+      document.getElementById('eval-aqi-after-val').textContent = Math.round(currentAqi) + ' AQI';
+      let aqiStatus = currentAqi > 100 ? 'Tidak Sehat' : (currentAqi > 50 ? 'Sedang' : 'Baik');
+      let aqiBeforeStatus = initialValues.aqi > 100 ? 'Tidak Sehat' : 'Sedang';
+      document.getElementById('eval-aqi-change').textContent = '↑ ' + aqiStatus + ' (dari ' + aqiBeforeStatus + ')';
+      document.getElementById('eval-aqi-change').className = 'text-center text-sm font-semibold ' + (currentAqi < initialValues.aqi ? 'text-green-400' : 'text-orange-400');
+      
+      document.getElementById('eval-energy-after').style.height = (currentEnergy / initialValues.energy * 110) + 'px';
+      document.getElementById('eval-energy-after-val').textContent = Math.round(currentEnergy) + ' kWh';
+      const energyChange = ((currentEnergy - initialValues.energy) / initialValues.energy * 100).toFixed(0);
+      document.getElementById('eval-energy-change').textContent = (energyChange >= 0 ? '↑ +' : '↓ ') + Math.abs(energyChange) + '% perubahan';
+      document.getElementById('eval-energy-change').className = 'text-center text-sm font-semibold ' + (energyChange <= 0 ? 'text-emerald-400' : 'text-purple-400');
+      
+      document.getElementById('eval-waste-after').style.height = (currentWaste / initialValues.waste * 105) + 'px';
+      document.getElementById('eval-waste-after-val').textContent = Math.round(currentWaste) + ' ton';
+      const wasteChange = ((currentWaste - initialValues.waste) / initialValues.waste * 100).toFixed(0);
+      document.getElementById('eval-waste-change').textContent = (wasteChange >= 0 ? '↑ +' : '↓ ') + Math.abs(wasteChange) + '% perubahan';
+      document.getElementById('eval-waste-change').className = 'text-center text-sm font-semibold ' + (wasteChange <= 0 ? 'text-blue-400' : 'text-gray-400');
+      
+      document.getElementById('eval-methane-after').style.height = (currentMethane / initialValues.methane * 95) + 'px';
+      document.getElementById('eval-methane-after-val').textContent = Math.round(currentMethane) + ' kg';
+      const methaneChange = ((currentMethane - initialValues.methane) / initialValues.methane * 100).toFixed(0);
+      document.getElementById('eval-methane-change').textContent = (methaneChange >= 0 ? '↑ +' : '↓ ') + Math.abs(methaneChange) + '% perubahan';
+      document.getElementById('eval-methane-change').className = 'text-center text-sm font-semibold ' + (methaneChange <= 0 ? 'text-emerald-400' : 'text-red-400');
+      
+      document.getElementById('sum-solar').textContent = simState.solar + '%';
+      document.getElementById('sum-fossil').textContent = simState.fossil + '%';
+      document.getElementById('sum-green').textContent = simState.green + '%';
+      document.getElementById('sum-waste').textContent = simState.wasteManagement + '%';
+    }
+
+    updateSimulation();
+  </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a0529ff47b13fdc7',t:'MTc4MDM2MzExMw=='};var a=document.createElement('script');a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
